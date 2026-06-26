@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 
 import { APP_TIMEZONE, getPreviousPeriod, toDateString } from "@/lib/dates/ranges";
+import { filterAllowedAdAccounts } from "@/lib/data/active-account-filter";
 import { createClient } from "@/lib/supabase/server";
 
 type EnabledAccount = {
@@ -51,7 +52,7 @@ async function getEnabledAccounts(): Promise<EnabledAccount[]> {
     throw new Error(`Failed to load enabled accounts: ${error.message}`);
   }
 
-  return data ?? [];
+  return filterAllowedAdAccounts(data ?? []);
 }
 
 function getPartnerMatchers(accounts: EnabledAccount[]): string[] {

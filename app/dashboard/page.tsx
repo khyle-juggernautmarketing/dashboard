@@ -1,10 +1,10 @@
 import { OverviewPageClient } from "@/components/dashboard/OverviewPageClient";
-import { getDateRange } from "@/lib/dates/ranges";
+import { getDateRange, DEFAULT_DATE_PRESET } from "@/lib/dates/ranges";
 import { fetchAccountMetrics, fetchOverviewData } from "@/lib/data/metrics";
 import { sortAccountsByCpa } from "@/lib/metrics/cpa-tier";
 
 export default async function DashboardPage() {
-  const range = getDateRange("last_week");
+  const range = getDateRange(DEFAULT_DATE_PRESET);
   const [{ metrics, charts, reconciliation }, accountMetrics] = await Promise.all([
     fetchOverviewData(range),
     fetchAccountMetrics(range.start, range.end),

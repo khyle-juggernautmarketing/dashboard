@@ -1,10 +1,10 @@
 import { AppointmentsPageClient } from "@/components/appointments/AppointmentsPageClient";
 import { getEnabledAccountFilters } from "@/lib/data/accounts";
 import { fetchAppointments } from "@/lib/data/appointments";
-import { getDateRange } from "@/lib/dates/ranges";
+import { getDateRange, DEFAULT_DATE_PRESET } from "@/lib/dates/ranges";
 
 export default async function AppointmentsPage() {
-  const range = getDateRange("last_week");
+  const range = getDateRange(DEFAULT_DATE_PRESET);
   const [appointments, accounts] = await Promise.all([
     fetchAppointments(range.start, range.end),
     getEnabledAccountFilters(),

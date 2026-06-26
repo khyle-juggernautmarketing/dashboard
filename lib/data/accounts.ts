@@ -1,4 +1,5 @@
 import { isActiveCampaignAccount } from "@/lib/constants/active-accounts";
+import { filterAllowedAdAccounts } from "@/lib/data/active-account-filter";
 import { createClient } from "@/lib/supabase/server";
 import type { AccountMetrics, AdAccount } from "@/lib/types/database";
 
@@ -34,10 +35,12 @@ export async function getAdAccounts(
     metrics.map((metric) => [metric.account_name, metric]),
   );
 
-  return (accounts ?? []).map((account) => ({
-    ...(account as AdAccount),
-    metrics: metricsByAccount.get((account as AdAccount).account_name) ?? null,
-  }));
+  return filterAllowedAdAccounts(
+    (accounts ?? []).map((account) => ({
+      ...(account as AdAccount),
+      metrics: metricsByAccount.get((account as AdAccount).account_name) ?? null,
+    })),
+  );
 }
 
 export async function syncAdAccounts(): Promise<SyncAdAccountsResult> {
@@ -126,7 +129,7 @@ export async function getEnabledAccountFilters(): Promise<EnabledAccountFilter[]
     throw new Error(`Failed to load enabled accounts: ${error.message}`);
   }
 
-  return (data ?? []) as EnabledAccountFilter[];
+  return filterAllowedAdAccounts((data ?? []) as EnabledAccountFilter[]);
 }
 
 export function getPartnerMatchers(

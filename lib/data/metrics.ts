@@ -5,6 +5,7 @@ import {
   toDateString,
   type DateRange,
 } from "@/lib/dates/ranges";
+import { filterAllowedAdAccounts, isAllowedAdAccount } from "@/lib/data/active-account-filter";
 import { createClient } from "@/lib/supabase/server";
 import type { AccountMetrics } from "@/lib/types/database";
 
@@ -65,7 +66,7 @@ async function getEnabledAccounts(): Promise<EnabledAccount[]> {
     throw new Error(`Failed to load enabled accounts: ${error.message}`);
   }
 
-  return data ?? [];
+  return filterAllowedAdAccounts(data ?? []);
 }
 
 function getPartnerMatchers(accounts: EnabledAccount[]): string[] {
@@ -126,7 +127,9 @@ function aggregateAccountMetrics(rows: CampaignRow[]): AccountMetrics[] {
     byAccount.set(row.account_name, existing);
   }
 
-  return [...byAccount.values()].map((account) => ({
+  return [...byAccount.values()]
+    .filter((account) => isAllowedAdAccount(account.account_name))
+    .map((account) => ({
     ...account,
     cost_per_lead:
       account.leads > 0

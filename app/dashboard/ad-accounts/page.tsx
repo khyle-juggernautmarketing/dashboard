@@ -1,12 +1,12 @@
 import { AccountTable } from "@/components/ad-accounts/AccountTable";
 import { SyncAccountsButton } from "@/components/ad-accounts/SyncAccountsButton";
 import { getAdAccounts } from "@/lib/data/accounts";
-import { getDateRange } from "@/lib/dates/ranges";
+import { getDateRange, DEFAULT_DATE_PRESET } from "@/lib/dates/ranges";
 import { sortAccountsByCpa } from "@/lib/metrics/cpa-tier";
 import { formatCurrency, formatNumber } from "@/lib/utils/format";
 
 export default async function AdAccountsPage() {
-  const range = getDateRange("last_week");
+  const range = getDateRange(DEFAULT_DATE_PRESET);
   const accounts = await getAdAccounts(range.start, range.end);
   const metricsRows = accounts
     .filter((account) => account.is_enabled)

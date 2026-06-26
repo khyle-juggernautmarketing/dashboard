@@ -5,6 +5,7 @@ import {
   hasServiceRoleKey,
   type FetchProfilesResult,
 } from "@/lib/data/profiles";
+import { filterAllowedAdAccounts } from "@/lib/data/active-account-filter";
 import { createClient } from "@/lib/supabase/server";
 import type { AdAccount } from "@/lib/types/database";
 
@@ -19,7 +20,7 @@ async function fetchAdAccounts(): Promise<AdAccount[]> {
     throw new Error(`Failed to load ad accounts: ${error.message}`);
   }
 
-  return (data ?? []) as AdAccount[];
+  return filterAllowedAdAccounts((data ?? []) as AdAccount[]);
 }
 
 async function fetchProfiles() {

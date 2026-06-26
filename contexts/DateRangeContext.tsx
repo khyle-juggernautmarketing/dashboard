@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import {
+  DEFAULT_DATE_PRESET,
   type DatePreset,
   type DateRange,
   getDateRange,
@@ -24,10 +25,10 @@ interface DateRangeContextValue {
 
 const DateRangeContext = createContext<DateRangeContextValue | null>(null);
 
-const DEFAULT_PRESET: DatePreset = "last_week";
-
 export function DateRangeProvider({ children }: { children: ReactNode }) {
-  const [range, setRange] = useState<DateRange>(() => getDateRange(DEFAULT_PRESET));
+  const [range, setRange] = useState<DateRange>(() =>
+    getDateRange(DEFAULT_DATE_PRESET),
+  );
 
   const setPreset = useCallback((preset: DatePreset) => {
     if (preset === "custom") {

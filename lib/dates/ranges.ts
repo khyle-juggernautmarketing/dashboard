@@ -11,12 +11,15 @@ import { toZonedTime, fromZonedTime } from "date-fns-tz";
 export const APP_TIMEZONE = "America/New_York";
 
 export type DatePreset =
+  | "this_week"
   | "yesterday"
   | "last_week"
   | "last_2_weeks"
   | "last_3_weeks"
   | "monthly"
   | "custom";
+
+export const DEFAULT_DATE_PRESET: DatePreset = "this_week";
 
 export interface DateRange {
   preset: DatePreset;
@@ -86,12 +89,25 @@ export function getDateRange(preset: DatePreset, custom?: CustomDateRangeInput):
       };
     }
 
-    case "last_week": {
+    case "this_week": {
       const start = getMondayOfWeek(today);
       return {
         preset,
         start,
         end,
+        label: "This week",
+      };
+    }
+
+    case "last_week": {
+      const thisMonday = getMondayOfWeek(today);
+      const lastSunday = subDays(thisMonday, 1);
+      const start = getMondayOfWeek(lastSunday);
+      const weekEnd = endOfDayInTimezone(lastSunday);
+      return {
+        preset,
+        start,
+        end: weekEnd,
         label: "Last week",
       };
     }
@@ -166,6 +182,7 @@ export function getPreviousPeriod(range: DateRange): DateRange {
 }
 
 export const DATE_PRESET_OPTIONS: { value: DatePreset; label: string }[] = [
+  { value: "this_week", label: "This week" },
   { value: "yesterday", label: "Yesterday" },
   { value: "last_week", label: "Last week" },
   { value: "last_2_weeks", label: "Last 2 weeks" },
@@ -181,4 +198,39 @@ export function toDateString(date: Date): string {
 export function toMonthEnd(date: Date): Date {
   const zoned = toZonedTime(date, APP_TIMEZONE);
   return fromZonedTime(endOfMonth(zoned), APP_TIMEZONE);
+}
+
+const VALID_DATE_PRESETS: DatePreset[] = [
+  "this_week",
+  "yesterday",
+  "last_week",
+  "last_2_weeks",
+  "last_3_weeks",
+  "monthly",
+  "custom",
+];
+
+export function resolveDateRangeFromSearchParams(searchParams: {
+  preset?: string;
+  start?: string;
+  end?: string;
+}): DateRange {
+  if (
+    searchParams.preset === "custom" &&
+    searchParams.start &&
+    searchParams.end
+  ) {
+    return getDateRange("custom", {
+      start: searchParams.start,
+      end: searchParams.end,
+    });
+  }
+
+  const preset = (searchParams.preset ?? DEFAULT_DATE_PRESET) as DatePreset;
+
+  if (!VALID_DATE_PRESETS.includes(preset) || preset === "custom") {
+    return getDateRange(DEFAULT_DATE_PRESET);
+  }
+
+  return getDateRange(preset);
 }
